@@ -1,12 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'package:symmetry_establishment/app/constants/app_config.dart';
-import 'package:symmetry_establishment/app/resources/color.dart';
-import 'package:symmetry_establishment/app/resources/font_manager.dart';
-import 'package:symmetry_establishment/app/resources/value_manager.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
@@ -21,62 +17,26 @@ class BottomBarRow extends StatefulWidget {
 
 class _BottomBarRowState extends State<BottomBarRow> {
 
-  var  ip ;
-  var localresponse;
   String? _ipAddress;
-  String? _locationData;
   bool _isFetchingIp = true;
-  Future<Map<String, double>?>? _geolocationFuture;
-  late Future<String> _stateFuture;
-  late Future<String> _currentLocationFuture;
 
   @override
   void initState() {
     super.initState();
     _fetchIPAddress();
-    _currentLocationFuture = getCurrentLocation();
   }
-  String? _city;
-  String? _country;
+
   Future<void> _fetchIPAddress() async {
-   try {
-     // Fetch the IP address first
-     final ipResponse = await http.get(Uri.parse('https://api.ipify.org?format=json'));
-     if (ipResponse.statusCode == 200) {
-       final ipData = jsonDecode(ipResponse.body);
-       _ipAddress = ipData['ip'];
-
-       // Use the IP address to fetch city and country information
-       final locationResponse = await http.get(Uri.parse('http://ip-api.com/json/$_ipAddress'));
-       if (locationResponse.statusCode == 200) {
-         final locationData = jsonDecode(locationResponse.body);
-
-         setState(() {
-           _city = locationData['city'];
-           _country = locationData['country'];
-           _isFetchingIp = false;
-         });
-         print('Fetched city and country ${_country} + ${_city}');
-       } else {
-         print('Failed to load location data');
-         setState(() {
-           _isFetchingIp = false;
-         });
-       }
-     } else {
-       print('Failed to load IP address');
-       setState(() {
-         _isFetchingIp = false;
-       });
-     }
-   } catch (e) {
-     print('Error: $e');
-     setState(() {
-       _isFetchingIp = false;
-     });
-   }
- }
-
+    try {
+      final ipResponse = await http.get(Uri.parse('https://api.ipify.org?format=json'));
+      if (ipResponse.statusCode == 200) {
+        _ipAddress = jsonDecode(ipResponse.body)['ip'];
+      }
+    } catch (e) {
+      debugPrint('Error fetching IP: $e');
+    }
+    if (mounted) setState(() => _isFetchingIp = false);
+  }
   /// Fetch live geo Location
 
 
@@ -97,18 +57,17 @@ class _BottomBarRowState extends State<BottomBarRow> {
             if ((component['types'] as List).contains('administrative_area_level_2')) {
               final name = component['long_name'];
               print('Name : $name');
-              _locationData = name;
               return name;
             }
           }
         }
-        return 'State response.';
+        return Future.error('No county in geocode result');
       } else {
-        return 'No coordinates.';
+        return Future.error('Geocode returned no results');
       }
     } catch (e) {
       print('Error occurred while fetching the state: $e');
-      return 'Error: ${e.toString()}';
+      return Future.error(e);
     }
   }
 
@@ -157,103 +116,31 @@ class _BottomBarRowState extends State<BottomBarRow> {
         padding: EdgeInsets.symmetric(
             horizontal: MediaQuery.of(context).size.width / 120),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            /// Text
-            const Text(
-              '--',
-              style: TextStyle(
-                fontSize: FontSize.s12,
-                fontWeight: FontWeight.w400,
-                color: Colors.grey, // ColorManager.grey or a color constant
-                decoration: TextDecoration.none,
-              ),
-            ),
+            // Empty left slot keeps the location centred.
+            const Expanded(child: SizedBox()),
 
-            /// IP + Geolocation
-            FutureBuilder(
-                future: _currentLocationFuture,
-                builder: (context,snapshot) {
-                  if(snapshot.connectionState == ConnectionState.waiting){
-                    return const Center(child: Text("Loading.."));
-                  }
-                  if(snapshot.hasError){
-                    return Text(
-                      '--',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.grey[800],
-                        decoration: TextDecoration.none,
-                      ),
-                    );
-                  }
-                  if(snapshot.data == null){
-                    return Text(
-                      '--',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.grey[800],
-                        decoration: TextDecoration.none,
-                      ),
-                    );
-                  }
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
+            /// Region + IP
+            // Fixed region label (was the browser's geolocated district,
+            // e.g. "Bangalore Division" for testers outside the US).
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'USA Division',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey[800],
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+                if (_isFetchingIp || _ipAddress != null) ...[
+                  const SizedBox(width: 20),
                   Text(
-                  '${snapshot.data} ',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.grey[800],
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
-
-                      const SizedBox(
-                        width: AppSize.s20,
-                      ),
-                      _isFetchingIp
-                          ? const Text(
-                        'Loading IP...',
-                        style:TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.grey,
-                          decoration: TextDecoration.none,
-                        ),
-                      )
-                          : Text(
-                        _ipAddress ?? '--',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          color: Colors.grey,
-                          decoration: TextDecoration.none,
-                        ),
-                      ),
-                    ],
-                  );
-                }
-            ),
-
-
-
-            /// Logo
-            Padding(
-              padding: const EdgeInsets.only(bottom: 7),
-              child: Column(
-                children: [
-                  Image.asset(
-                    'images/powered_logo.png',
-                    width: MediaQuery.of(context).size.width / 60,
-                  ),
-                  const Text(
-                    'Powered by',
-                    style: TextStyle(
+                    _isFetchingIp ? 'Loading IP...' : _ipAddress!,
+                    style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w400,
                       color: Colors.grey,
@@ -261,6 +148,34 @@ class _BottomBarRowState extends State<BottomBarRow> {
                     ),
                   ),
                 ],
+              ],
+            ),
+
+            /// Logo
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 7),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset(
+                        'images/powered_logo.png',
+                        width: MediaQuery.of(context).size.width / 60,
+                      ),
+                      const Text(
+                        'Powered by',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.grey,
+                          decoration: TextDecoration.none,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ],
