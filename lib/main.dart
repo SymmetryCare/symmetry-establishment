@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:symmetry_establishment/app/services/title/app_title.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import 'package:symmetry_establishment/app/login_flow_app.dart';
@@ -29,6 +28,7 @@ import 'package:symmetry_establishment/modules/establishment/providers/hr_regist
 import 'package:symmetry_establishment/modules/establishment/providers/hr_search_provider.dart';
 import 'package:symmetry_establishment/app/services/config/department_ids.dart';
 import 'package:symmetry_establishment/modules/establishment/data/api/managers/establishment_manager/all_from_hr_manager.dart';
+import 'package:symmetry_establishment/app/resources/font_manager.dart';
 
 /// The signed-in app's root navigator (the router's). The post-first-frame
 /// frontend-config refresh needs a `BuildContext` that outlives any one screen.
@@ -84,7 +84,8 @@ class EstablishmentApplication extends StatelessWidget {
     colorScheme: ColorScheme.fromSwatch().copyWith(
       primary: const Color(0xff50B5E5),
     ),
-    fontFamily: GoogleFonts.firaSans().fontFamily,
+    // Bundled Fira Sans with all weights (pubspec.yaml), see [AppFont].
+    fontFamily: AppFont.family,
     useMaterial3: false,
     visualDensity: VisualDensity.adaptivePlatformDensity,
   );

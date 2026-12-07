@@ -221,7 +221,7 @@ class _ProfileBarState extends State<ProfileBar> {
                       child: Text(
                         title,
                         style: const TextStyle(
-                          fontFamily: 'FiraSans',
+                          fontFamily: AppFont.family,
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
                         ),

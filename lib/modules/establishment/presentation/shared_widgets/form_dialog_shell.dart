@@ -1,6 +1,6 @@
 import 'package:symmetry_establishment/modules/establishment/presentation/shared_widgets/form_dialog_fields.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:symmetry_establishment/app/resources/font_manager.dart';
 
 /// Shared chrome for every form dialog, lifted from the Register screen's
 /// Enroll / Offer Letter dialogs so the Manage screen's popups read as the
@@ -31,10 +31,10 @@ const double kFormDialogRadius = 18;
 /// theme. Applying it once at the dialog root means descendants that don't
 /// name a family — including the shared `*Style.customTextStyle()` helpers —
 /// inherit it instead of falling back to the platform font.
-final String? kFormDialogFontFamily = GoogleFonts.firaSans().fontFamily;
+const String kFormDialogFontFamily = AppFont.family;
 
 /// 14 / 700 — the dialog heading in the blue bar.
-final TextStyle kFormDialogTitleStyle = TextStyle(
+const TextStyle kFormDialogTitleStyle = TextStyle(
   fontFamily: kFormDialogFontFamily,
   fontSize: 14,
   height: 18 / 14,
@@ -71,7 +71,7 @@ class FormDialogSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTextStyle.merge(
-      style: TextStyle(fontFamily: kFormDialogFontFamily),
+      style: const TextStyle(fontFamily: kFormDialogFontFamily),
       child: Container(
         width: width,
         height: height,

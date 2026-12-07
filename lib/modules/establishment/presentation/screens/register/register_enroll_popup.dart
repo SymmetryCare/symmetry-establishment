@@ -2,7 +2,6 @@ import 'package:symmetry_establishment/modules/establishment/presentation/shared
 import 'package:symmetry_establishment/modules/establishment/presentation/shared_widgets/form_dialog_fields.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/shared_widgets/form_dialog_shell.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:symmetry_establishment/app/constants/app_config.dart';
 import 'package:symmetry_establishment/modules/establishment/providers/hr_register_provider.dart';
 import 'package:symmetry_establishment/modules/establishment/data/api/managers/establishment_manager/company_identrity_manager.dart';
@@ -44,7 +43,7 @@ const double _kRegisterEnrollPopupDesignWidth = 900;
 /// app theme. Applying it once at the dialog root means descendants that don't
 /// name a family — including the shared `*Style.customTextStyle()` helpers —
 /// inherit it, instead of falling back to the platform font.
-final String? _kFiraSansFamily = GoogleFonts.firaSans().fontFamily;
+const String _kFiraSansFamily = AppFont.family;
 
 class RegisterEnrollPopup extends StatelessWidget {
   final TextEditingController firstName;
@@ -879,7 +878,7 @@ class RegisterEnrollPopup extends StatelessWidget {
                                                               8),
                                                     ),
                                                   ),
-                                                  child: Text(
+                                                  child: const Text(
                                                     "Next",
                                                     style: _kEnrollButtonStyle,
                                                   ),
@@ -946,7 +945,7 @@ const EdgeInsets _kEnrollDropdownContentPadding =
 /// Service group labels.
 
 /// 14 / 400 — every field label ("First Name *").
-final TextStyle _kEnrollFieldLabelStyle = FormDialogFields.labelStyle;
+const TextStyle _kEnrollFieldLabelStyle = FormDialogFields.labelStyle;
 
 /// 14 / 400 — text the user has entered.
 final TextStyle _kEnrollValueStyle = FormDialogFields.valueStyle;
@@ -955,7 +954,7 @@ final TextStyle _kEnrollValueStyle = FormDialogFields.valueStyle;
 final TextStyle _kEnrollPlaceholderStyle = FormDialogFields.hintStyle;
 
 /// 14 / 400 — radio option labels ("Full Time").
-final TextStyle _kEnrollRadioLabelStyle = TextStyle(
+const TextStyle _kEnrollRadioLabelStyle = TextStyle(
   fontFamily: _kFiraSansFamily,
   fontSize: 10,
   height: 13 / 10,
@@ -965,7 +964,7 @@ final TextStyle _kEnrollRadioLabelStyle = TextStyle(
 );
 
 /// 13 / 400 — Back / Next button labels.
-final TextStyle _kEnrollButtonStyle = TextStyle(
+const TextStyle _kEnrollButtonStyle = TextStyle(
   fontFamily: _kFiraSansFamily,
   fontSize: 10,
   height: 13 / 10,

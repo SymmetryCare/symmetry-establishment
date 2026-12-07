@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:symmetry_establishment/modules/establishment/resources/string_manager.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:symmetry_establishment/app/resources/common_resources/common_theme_const.dart';
 import 'package:symmetry_establishment/app/resources/font_manager.dart';
 import 'package:symmetry_establishment/app/resources/login_resources/login_flow_theme_const.dart';
@@ -405,7 +404,8 @@ class CustomTitleButton extends StatelessWidget {
               : null,
           child: Text(
             text,
-            style: GoogleFonts.firaSans(
+            style: TextStyle(
+              fontFamily: AppFont.family,
               fontSize: FontSize.s14,
               fontWeight: FontWeight.w500,
               height: 1,
