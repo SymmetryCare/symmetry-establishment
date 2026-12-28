@@ -8,6 +8,7 @@ import 'package:symmetry_establishment/app/resources/font_manager.dart';
 import 'package:symmetry_establishment/modules/establishment/data/api/managers/establishment_manager/ci_visit_manager.dart';
 import 'package:symmetry_establishment/modules/establishment/data/models/establishment_data/company_identity/ci_visit_data.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/company_identity/widgets/ci_tab_widget/widget/visit_constants.dart';
+import 'package:symmetry_establishment/modules/establishment/presentation/screens/company_identity/widgets/ci_tab_widget/widget/order_hold_switches.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/manage_hr/manage_work_schedule/work_schedule/widgets/delete_popup_const.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/manage/widgets/custom_icon_button_constant.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/shared_widgets/legacy/widgets/custom_icon_button_constant.dart';
@@ -125,6 +126,11 @@ class _CiVisitScreenState extends State<CiVisitScreen>
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width/26),
       child: Column(children: [
+        // Task 3.3: hold an order's visits until the physician signs it.
+        const OrderHoldSwitches(),
+        SizedBox(
+          height: AppSize.s10,
+        ),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
