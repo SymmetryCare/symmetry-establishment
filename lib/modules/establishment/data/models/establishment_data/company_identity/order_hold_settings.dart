@@ -1,7 +1,8 @@
 /// Task 3.3: the agency's two switches for holding a Physician Order's visits
 /// until the physician signs it (GET / PUT /order-hold-settings). A verbal
-/// order counts as signed. Wound care and supply orders always wait; these
-/// two switches decide the rest. Both are off until an admin saves them.
+/// order counts as signed. Wound care orders always wait; supplies and
+/// medication changes never do (client meeting, 28 Dec 2026). Both switches
+/// are off until an admin saves them.
 class OrderHoldSettings {
   const OrderHoldSettings({
     this.holdFrequencyVisits = false,

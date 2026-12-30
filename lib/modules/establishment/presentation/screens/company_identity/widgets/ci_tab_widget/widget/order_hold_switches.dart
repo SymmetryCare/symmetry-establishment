@@ -9,7 +9,11 @@ import 'package:symmetry_establishment/modules/establishment/data/models/establi
 /// holding a Physician Order's visits until the physician signs it. Each
 /// switch saves at once; a refused save (not an admin) turns it back.
 class OrderHoldSwitches extends StatefulWidget {
-  const OrderHoldSwitches({super.key});
+  const OrderHoldSwitches({super.key, this.load = getOrderHoldSettings, this.save = saveOrderHoldSettings});
+
+  /// The API calls; tests pass their own.
+  final Future<OrderHoldSettings> Function(BuildContext) load;
+  final Future<OrderHoldSettings> Function(BuildContext, OrderHoldSettings) save;
 
   @override
   State<OrderHoldSwitches> createState() => _OrderHoldSwitchesState();
@@ -27,9 +31,17 @@ class _OrderHoldSwitchesState extends State<OrderHoldSwitches> {
     _load();
   }
 
+  void _retry() {
+    setState(() {
+      _loading = true;
+      _loadError = null;
+    });
+    _load();
+  }
+
   Future<void> _load() async {
     try {
-      final settings = await getOrderHoldSettings(context);
+      final settings = await widget.load(context);
       if (!mounted) return;
       setState(() {
         _settings = settings;
@@ -53,7 +65,7 @@ class _OrderHoldSwitchesState extends State<OrderHoldSwitches> {
       _saving = true;
     });
     try {
-      final saved = await saveOrderHoldSettings(context, next);
+      final saved = await widget.save(context, next);
       if (!mounted) return;
       setState(() => _settings = saved);
       messenger.showSnackBar(const SnackBar(content: Text('Order hold setting saved.')));
@@ -96,34 +108,45 @@ class _OrderHoldSwitchesState extends State<OrderHoldSwitches> {
             ],
           ),
           const SizedBox(height: 4),
-          Text(
-            _loadError ??
-                'Held visits get no clinician until the physician signs the order (a verbal order counts as signed). '
-                    'Wound care and supply orders always wait.',
-            style: TextStyle(
-              fontSize: FontSize.s12,
-              color: _loadError != null ? Colors.red : ColorManager.mediumgrey,
+          if (_loadError != null)
+            Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(_loadError!, style: TextStyle(fontSize: FontSize.s12, color: Colors.red)),
+                TextButton(
+                  onPressed: _retry,
+                  child: Text('Try again', style: TextStyle(fontSize: FontSize.s12, color: ColorManager.blueprime)),
+                ),
+              ],
+            )
+          else
+            Text(
+              'Held visits get no clinician until the physician signs the order (a verbal order counts as signed). '
+              'Wound care orders always wait. Supplies and medication changes never wait.',
+              style: TextStyle(fontSize: FontSize.s12, color: ColorManager.mediumgrey),
             ),
-          ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 32,
-            runSpacing: 4,
-            children: [
-              _SwitchRow(
-                label: 'Hold frequency visits',
-                tooltip: 'Visits added by a Physician Order\'s Edit Frequencies wait for the signature.',
-                value: _settings.holdFrequencyVisits,
-                onChanged: enabled ? (v) => _save(_settings.copyWith(holdFrequencyVisits: v)) : null,
-              ),
-              _SwitchRow(
-                label: 'Hold a new discipline\'s first visit',
-                tooltip: 'The first visit of a discipline added by a Physician Order waits for the signature.',
-                value: _settings.holdNewDisciplineFirstVisit,
-                onChanged: enabled ? (v) => _save(_settings.copyWith(holdNewDisciplineFirstVisit: v)) : null,
-              ),
-            ],
-          ),
+          // Not shown until loaded: "Off" would look like the saved setting.
+          if (!_loading && _loadError == null)
+            Wrap(
+              spacing: 32,
+              runSpacing: 4,
+              children: [
+                _SwitchRow(
+                  label: 'Hold frequency visits',
+                  tooltip: 'Visits added by a Physician Order\'s Edit Frequencies wait for the signature.',
+                  value: _settings.holdFrequencyVisits,
+                  onChanged: enabled ? (v) => _save(_settings.copyWith(holdFrequencyVisits: v)) : null,
+                ),
+                _SwitchRow(
+                  label: 'Hold a new discipline\'s first visit',
+                  tooltip: 'The first visit of a discipline added by a Physician Order waits for the signature.',
+                  value: _settings.holdNewDisciplineFirstVisit,
+                  onChanged: enabled ? (v) => _save(_settings.copyWith(holdNewDisciplineFirstVisit: v)) : null,
+                ),
+              ],
+            ),
         ],
       ),
     );
