@@ -626,6 +626,8 @@ class _SeeAllScreenState extends State<SeeAllScreen>
                                                                 lastname:
                                                                 user.lastName,
                                                                 email: user.email,
+                                                                employeeId:
+                                                                user.employeeId,
                                                                 departmentId:
                                                                 snapshotPrefill
                                                                     .data!

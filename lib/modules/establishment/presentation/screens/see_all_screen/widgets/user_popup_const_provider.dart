@@ -8,6 +8,7 @@ import 'package:symmetry_establishment/modules/establishment/data/api/managers/e
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/company_identity/widgets/whitelabelling/success_popup.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/manage_hr/manage_work_schedule/work_schedule/widgets/delete_popup_const.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/see_all_screen/widgets/user_create_provider.dart';
+import 'package:symmetry_establishment/modules/establishment/presentation/screens/see_all_screen/widgets/staff_review_section.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/widgets/button_constant.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/widgets/dialogue_template.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/widgets/text_form_field_const.dart';
@@ -673,6 +674,12 @@ class _CustomDialogSEEState extends State<CustomDialogSEE> {
                 _PasswordDocError!,
                 style: CommonErrorMsg.customTextStyle(context),
               ) : SizedBox(height: AppSize.s12,),
+              // Task 6.1: a new user has no employee profile, so there is
+              // nothing to save the tick boxes against yet.
+              Text(
+                'QA / Coder: set form types and areas with Edit, once the user has an employee profile.',
+                style: TextStyle(fontSize: 11, color: ColorManager.mediumgrey),
+              ),
             ],
           ),
         )
@@ -878,6 +885,8 @@ class EditUserPopUp extends StatefulWidget {
   final int departmentId;
   final String department;
   final bool? enable;
+  /// 0 when the user has no employee profile yet.
+  final int employeeId;
   EditUserPopUp(
       {required this.title,
         required this.userId,
@@ -885,7 +894,8 @@ class EditUserPopUp extends StatefulWidget {
         required this.deptName,
         required this.firstname,
         required this.lastname, required this.email,
-        required this.departmentId, required this.department});
+        required this.departmentId, required this.department,
+        required this.employeeId});
 
   @override
   State<EditUserPopUp> createState() => _EditUserPopUpState();
@@ -906,6 +916,10 @@ class _EditUserPopUpState extends State<EditUserPopUp> {
   String? lastNameError;
   String? emailError;
 
+  final StaffReviewController _review = StaffReviewController();
+  // Kept, so that rebuilding the popup does not ask for the departments again.
+  Future<List<HRHeadBar>>? _departments;
+
   @override
   void initState() {
     super.initState();
@@ -914,7 +928,15 @@ class _EditUserPopUpState extends State<EditUserPopUp> {
     firstnameController.text = widget.firstname;
     lastnameController.text = widget.lastname;
     emailController.text = widget.email;
+    _review.load(context, widget.employeeId);
   }
+
+  @override
+  void dispose() {
+    _review.dispose();
+    super.dispose();
+  }
+
   void validateFields() {
     setState(() {
       firstNameError = firstnameController.text.isEmpty ? "First Name is required" : null;
@@ -929,8 +951,18 @@ class _EditUserPopUpState extends State<EditUserPopUp> {
   }
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _review,
+      builder: (context, _) => _popup(context),
+    );
+  }
+
+  Widget _popup(BuildContext context) {
     return DialogueTemplate(
-      height: AppSize.s470,
+      // Taller for QA / coders; the body scrolls on a short screen.
+      height: _review.isReady
+          ? min(AppSize.s600, MediaQuery.of(context).size.height * 0.9)
+          : AppSize.s470,
       width: AppSize.s400,
       title: widget.title,
       body: [
@@ -999,7 +1031,7 @@ class _EditUserPopUpState extends State<EditUserPopUp> {
               ),
               SizedBox(height: AppSize.s5,),
               FutureBuilder<List<HRHeadBar>>(
-                future: companyHRHeadApi(context, deptId),
+                future: _departments ??= companyHRHeadApi(context, deptId),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     List<String>dropDownServiceList =[];
@@ -1082,6 +1114,7 @@ class _EditUserPopUpState extends State<EditUserPopUp> {
                   ),
                 ],
               ): SizedBox(height: AppSize.s12,),
+              StaffReviewSection(controller: _review),
             ],
           ),
         )
@@ -1091,7 +1124,7 @@ class _EditUserPopUpState extends State<EditUserPopUp> {
         width: AppSize.s120,
         text: 'Submit',
         onPressed: ()  async{
-          if(!isFormValid()) return;
+          if(!isFormValid() || !_review.validate()) return;
 
           String FName = firstnameController.text.isNotEmpty
               ? firstnameController.text
@@ -1120,6 +1153,9 @@ class _EditUserPopUpState extends State<EditUserPopUp> {
           print('>>>>..........Response Body: ${responce.data}');
 
           if(responce.statusCode == 200 || responce.statusCode == 201){
+            // The popup stays open with the reason if these are refused.
+            if (!context.mounted || !await _review.save(context) || !context.mounted) return;
+
             // print('.....Response: ${responce.statusCode} - ${responce.data}');
             // print('......>>>>>>Response: ${selectedDeptId} - ${responce.data}');
 
