@@ -67,14 +67,15 @@ class _EMDesktopScreenState extends State<EMDesktopScreen> {
     DropdownItem(title: "Users", index: 2),
     DropdownItem(title: "Clinical", isHeading: true),
     DropdownItem(title: "Visits", index: 3),
+    DropdownItem(title: "Reviewed Forms", index: 4),
     DropdownItem(title: "HR", isHeading: true),
-    DropdownItem(title: "Designation Settings", index: 4),
-    DropdownItem(title: "Work Schedule", index: 5),
-    DropdownItem(title: "Employee Documents", index: 6),
+    DropdownItem(title: "Designation Settings", index: 5),
+    DropdownItem(title: "Work Schedule", index: 6),
+    DropdownItem(title: "Employee Documents", index: 7),
     DropdownItem(title: "Finance", isHeading: true),
-    DropdownItem(title: "Pay Rate", index: 7),
+    DropdownItem(title: "Pay Rate", index: 8),
     DropdownItem(title: "Org Document", isHeading: true),
-    DropdownItem(title: "Document Definition", index: 8),
+    DropdownItem(title: "Document Definition", index: 9),
   ];
 
   @override

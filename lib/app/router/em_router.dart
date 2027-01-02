@@ -11,6 +11,7 @@ import 'package:symmetry_establishment/modules/establishment/presentation/screen
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/manage_hr/manage_employee_documents/manage_emp_doc.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/manage_hr/manage_pay_rates/finance_screen.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/manage_hr/manage_work_schedule/manage_work_schedule.dart';
+import 'package:symmetry_establishment/modules/establishment/presentation/screens/reviewed_forms/reviewed_forms_screen.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/responsive_screen_em.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/see_all_screen/see_all_provider.dart';
 import 'package:symmetry_establishment/modules/establishment/presentation/screens/see_all_screen/see_all_screen.dart';
@@ -98,6 +99,11 @@ class EmRouter {
               path: EmPage.visits.path,
               pageBuilder: (BuildContext context, GoRouterState state) =>
                   _page(EmPage.visits, CiVisitScreen()),
+            ),
+            GoRoute(
+              path: EmPage.reviewedForms.path,
+              pageBuilder: (BuildContext context, GoRouterState state) =>
+                  _page(EmPage.reviewedForms, const ReviewedFormsScreen()),
             ),
             GoRoute(
               path: '${EmPage.designationSettings.path}/:tab',

@@ -22,6 +22,7 @@ enum EmPage {
   companyIdentity('/company-identity', <String>[]),
   users('/users', <String>[]),
   visits('/visits', <String>[]),
+  reviewedForms('/reviewed-forms', <String>[]),
   designationSettings('/hr/designation-settings', <String>[
     'clinical',
     'sales',
